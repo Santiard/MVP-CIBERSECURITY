@@ -54,16 +54,19 @@ const AdminDashboardPage: React.FC = () => {
 
   const adminUsers = users.filter(u => u.role === 'admin').length;
   const evaluatorUsers = users.filter(u => u.role === 'evaluator').length;
-  const regularUsers = users.filter(u => u.role === 'user').length;
+  const regularUsers = users.filter(u => u.role === 'user' || (u.role || '').startsWith('user_')).length;
 
   const pendingEvals = evals.filter(e => {
     const st = (e.estado || '').toLowerCase();
     return st === 'pendiente' || st === '';
   }).length;
-  const inProgressEvals = evals.filter(e => (e.estado || '').toLowerCase() === 'en progreso').length;
+  const inProgressEvals = evals.filter(e => {
+    const st = (e.estado || '').toLowerCase();
+    return st === 'en progreso' || st === 'en proceso';
+  }).length;
   const finishedEvals = evals.filter(e => {
     const st = (e.estado || '').toLowerCase();
-    return st === 'finalizado' || st === 'finalizada';
+    return st === 'finalizado' || st === 'finalizada' || st === 'completado' || st === 'completada';
   }).length;
 
   return (

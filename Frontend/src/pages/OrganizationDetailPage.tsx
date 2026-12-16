@@ -21,7 +21,7 @@ const OrganizationDetailPage: React.FC = () => {
 
   const startEvaluation = () => {
     if (!org?.id_empresa) return;
-    navigate(`/evaluation-assignments?empresa=${org.id_empresa}`);
+    navigate(`/asignaciones?empresa=${org.id_empresa}`);
   };
 
   return (
