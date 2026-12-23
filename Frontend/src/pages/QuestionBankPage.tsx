@@ -136,12 +136,12 @@ const QuestionBankPage: React.FC = () => {
           {/* Filters */}
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
             <select value={dimFilter} onChange={e => setDimFilter(e.target.value)}
-              style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-light)', flex: '1 1 160px' }}>
+              style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-page)', flex: '1 1 160px' }}>
               <option value="">Todas las dimensiones</option>
               {dimensions.map(d => <option key={d} value={d}>{d}</option>)}
             </select>
             <select value={formFilter} onChange={e => setFormFilter(e.target.value)}
-              style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-light)', flex: '1 1 200px' }}>
+              style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-page)', flex: '1 1 200px' }}>
               <option value="">Todos los formularios</option>
               {forms.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
             </select>
@@ -188,7 +188,7 @@ const QuestionBankPage: React.FC = () => {
                         <button className="btn btn-icon" onClick={() => openEdit(q)} title="Editar">
                           <img src={editIcon} alt="Editar" width={18} height={18} />
                         </button>
-                        <button className="btn btn-icon" onClick={() => setDeleting(q)} title="Eliminar">
+                        <button className="btn btn-icon btn-danger" onClick={() => setDeleting(q)} title="Eliminar">
                           <img src={deleteIcon} alt="Eliminar" width={18} height={18} />
                         </button>
                       </div>

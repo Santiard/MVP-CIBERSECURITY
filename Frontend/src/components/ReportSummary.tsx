@@ -24,7 +24,7 @@ const ReportSummary: React.FC<Props> = ({ score, level, levelColor, date, evalua
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
         <div>
           <div style={{ fontSize: 12, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>Organización evaluada</div>
-          <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--gray-900)' }}>{orgName}</div>
+          <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)' }}>{orgName}</div>
         </div>
         <div style={{
           padding: '4px 12px',
@@ -86,7 +86,7 @@ const ReportSummary: React.FC<Props> = ({ score, level, levelColor, date, evalua
       </div>
 
       {/* Level description */}
-      <div style={{ marginTop: 20, padding: '12px 16px', borderRadius: 8, background: 'var(--background)', borderLeft: `4px solid ${levelColor}`, fontSize: 13, color: 'var(--gray-700)', lineHeight: 1.5 }}>
+      <div style={{ marginTop: 20, padding: '12px 16px', borderRadius: 8, background: 'var(--bg-page)', borderLeft: `4px solid ${levelColor}`, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
         {score >= 80 && 'La organización demuestra prácticas de ciberseguridad sólidas y sistemáticas. Se recomienda mantener el nivel con revisiones periódicas y adaptación a nuevas amenazas.'}
         {score >= 60 && score < 80 && 'La organización cuenta con controles de seguridad implementados, pero existen brechas que deben ser atendidas. Se recomienda un plan de mejora continua.'}
         {score >= 40 && score < 60 && 'Los controles de seguridad son básicos o parciales. Existen riesgos significativos que requieren atención prioritaria para proteger los activos de información.'}

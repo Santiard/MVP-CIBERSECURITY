@@ -42,7 +42,7 @@ const Recommendations: React.FC<Props> = ({ items }) => {
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
-                <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--gray-900)' }}>{item.control}</div>
+                <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}>{item.control}</div>
                 <span style={{
                   fontSize: 10,
                   fontWeight: 700,
@@ -57,7 +57,7 @@ const Recommendations: React.FC<Props> = ({ items }) => {
                   {cfg.label}
                 </span>
               </div>
-              <p style={{ margin: 0, fontSize: 13, color: 'var(--gray-700)', lineHeight: 1.55 }}>{item.text}</p>
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.55 }}>{item.text}</p>
             </div>
           ));
         })}

@@ -322,7 +322,7 @@ const QuestionnaireForm: React.FC<Props> = ({ open, initial, onClose, onSaved, s
                 display: 'flex',
                 gap: 24,
                 padding: '12px 16px',
-                background: 'var(--surface-light)',
+                background: 'var(--bg-page)',
                 borderRadius: 8,
                 border: '1px solid var(--border)',
               }}
@@ -386,7 +386,7 @@ const QuestionnaireForm: React.FC<Props> = ({ open, initial, onClose, onSaved, s
                 <div
                   style={{
                     padding: '12px 16px',
-                    background: 'var(--surface-light)',
+                    background: 'var(--bg-page)',
                     borderBottom: '1px solid var(--border)',
                     display: 'flex',
                     alignItems: 'center',
@@ -440,7 +440,7 @@ const QuestionnaireForm: React.FC<Props> = ({ open, initial, onClose, onSaved, s
                 <div
                   style={{
                     padding: '12px 16px',
-                    background: 'var(--surface-light)',
+                    background: 'var(--bg-page)',
                     borderBottom: '1px solid var(--border)',
                   }}
                 >
@@ -476,7 +476,7 @@ const QuestionnaireForm: React.FC<Props> = ({ open, initial, onClose, onSaved, s
             display: 'flex',
             justifyContent: 'flex-end',
             gap: 12,
-            background: 'var(--surface-light)',
+            background: 'var(--bg-page)',
           }}
         >
           <button type="button" className="btn" onClick={onClose}>

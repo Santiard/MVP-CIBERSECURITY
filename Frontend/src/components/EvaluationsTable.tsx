@@ -44,16 +44,18 @@ const EvaluationsTable: React.FC = () => {
         const data = await listEvaluations();
         setRowsData(data);
 
-        const [o, users, forms] = await Promise.all([
-          dataService.getOrgs().catch(() => [] as Org[]),
-          dataService.getUsers().catch(() => [] as UserRow[]),
-          dataService.getQuestionnaires().catch(() => [] as FormRow[]),
-        ]);
-        setOrgs(o as Org[]);
-        setUsersList(users as UserRow[]);
-        setFormsList(forms as FormRow[]);
-
-        if (!isStaffRole(getCurrentRole()) && data.length > 0) {
+        if (isStaffRole(getCurrentRole())) {
+          const [o, users, forms] = await Promise.all([
+            dataService.getOrgs().catch(() => [] as Org[]),
+            dataService.getUsers().catch(() => [] as UserRow[]),
+            dataService.getQuestionnaires().catch(() => [] as FormRow[]),
+          ]);
+          setOrgs(o as Org[]);
+          setUsersList(users as UserRow[]);
+          setFormsList(forms as FormRow[]);
+        } else if (data.length > 0) {
+          const o = await dataService.getOrgs().catch(() => [] as Org[]);
+          setOrgs(o as Org[]);
           const org = (o as Org[]).find((x) => x.id_empresa === data[0].id_empresa);
           if (org && org.nombre !== localStorage.getItem("userOrgName")) {
             localStorage.setItem("userOrgName", org.nombre);
@@ -88,6 +90,8 @@ const EvaluationsTable: React.FC = () => {
     return m;
   }, [formsList]);
 
+  const staff = isStaffRole(getCurrentRole());
+
   const rows = useMemo(() => {
     const q = filter.trim().toLowerCase();
     return rowsData.filter((r) => {
@@ -103,16 +107,16 @@ const EvaluationsTable: React.FC = () => {
 
       if (!q) return true;
       const name = (orgName.get(r.id_empresa) ?? "").toLowerCase();
-      const fName = (formNameById.get(r.id_formulario) ?? "").toLowerCase();
+      const fName = (r.formulario_nombre ?? formNameById.get(r.id_formulario) ?? "").toLowerCase();
       const uName = (userById.get(r.id_usuario)?.name ?? "").toLowerCase();
       return (
-        name.includes(q) ||
+        (staff && name.includes(q)) ||
         fName.includes(q) ||
-        uName.includes(q) ||
+        (staff && uName.includes(q)) ||
         String(r.id_evaluacion).includes(q)
       );
     });
-  }, [filter, evaluatorFilter, statusFilter, orgFilter, dateFilter, rowsData, orgName, formNameById, userById]);
+  }, [filter, evaluatorFilter, statusFilter, orgFilter, dateFilter, rowsData, orgName, formNameById, userById, staff]);
 
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   const safePage = Math.min(page, pages);
@@ -126,8 +130,6 @@ const EvaluationsTable: React.FC = () => {
     if (page > pages) setPage(pages);
   }, [page, pages]);
 
-  const staff = isStaffRole(getCurrentRole());
-
   return (
     <div className="card" style={{ minHeight: 240 }}>
       <h2 style={{ marginTop: 8 }}>{staff ? "Evaluaciones" : "Mis Evaluaciones Asignadas"}</h2>
@@ -136,40 +138,48 @@ const EvaluationsTable: React.FC = () => {
           Aquí puedes ver el avance de tus cuestionarios asignados y responder las preguntas pendientes. Una vez completada al 100%, la evaluación queda bloqueada y se entrega de forma confidencial al evaluador.
         </p>
       )}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
-        <div style={{ flex: "1 1 200px" }}>
-          <FilterInput value={filter} onChange={setFilter} placeholder="Buscar por formulario, empresa, ID..." />
-        </div>
-        {staff && (
+      {(staff || rowsData.length > 1) && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
+          <div style={{ flex: "1 1 200px" }}>
+            <FilterInput
+              value={filter}
+              onChange={setFilter}
+              placeholder={staff ? "Buscar por empresa, usuario, formulario o ID..." : "Buscar por nombre de formulario o ID..."}
+            />
+          </div>
+          {staff && (
+            <select
+              value={orgFilter}
+              onChange={(e) => setOrgFilter(e.target.value)}
+              style={{ padding: "10px 14px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--bg-page)", color: "var(--text-primary)", flex: "1 1 150px" }}
+            >
+              <option value="">Todas las empresas</option>
+              {orgs.map((o) => (
+                <option key={o.id_empresa} value={o.id_empresa}>{o.nombre}</option>
+              ))}
+            </select>
+          )}
+          {staff && (
+            <input
+              type="date"
+              value={dateFilter}
+              onChange={(e) => setDateFilter(e.target.value)}
+              style={{ padding: "10px 14px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--bg-page)", flex: "1 1 150px", color: dateFilter ? "var(--text-primary)" : "var(--muted)" }}
+              title="Filtrar por fecha"
+            />
+          )}
           <select
-            value={orgFilter}
-            onChange={(e) => setOrgFilter(e.target.value)}
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
             style={{ padding: "10px 14px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--bg-page)", color: "var(--text-primary)", flex: "1 1 150px" }}
           >
-            <option value="">Todas las empresas</option>
-            {orgs.map((o) => (
-              <option key={o.id_empresa} value={o.id_empresa}>{o.nombre}</option>
-            ))}
+            <option value="">Todos los estados</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="en proceso">En progreso</option>
+            <option value="finalizada">Finalizada</option>
           </select>
-        )}
-        <input
-          type="date"
-          value={dateFilter}
-          onChange={(e) => setDateFilter(e.target.value)}
-          style={{ padding: "10px 14px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--bg-page)", flex: "1 1 150px", color: dateFilter ? "var(--text-primary)" : "var(--muted)" }}
-          title="Filtrar por fecha"
-        />
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          style={{ padding: "10px 14px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--bg-page)", color: "var(--text-primary)", flex: "1 1 150px" }}
-        >
-          <option value="">Todos los estados</option>
-          <option value="pendiente">Pendiente</option>
-          <option value="en proceso">En progreso</option>
-          <option value="finalizada">Finalizada</option>
-        </select>
-      </div>
+        </div>
+      )}
 
       <div className="table-responsive-container">
         <table className="table-responsive">
@@ -236,7 +246,7 @@ const EvaluationsTable: React.FC = () => {
               visibleRows.map((r) => {
                 const completed = isEvaluationCompleted(r.estado);
                 const titular = userById.get(r.id_usuario);
-                const formTitle = formNameById.get(r.id_formulario) ?? `Formulario #${r.id_formulario}`;
+                const formTitle = r.formulario_nombre ?? formNameById.get(r.id_formulario) ?? `Formulario #${r.id_formulario}`;
 
                 return (
                   <React.Fragment key={r.id_evaluacion}>
@@ -305,14 +315,25 @@ const EvaluationsTable: React.FC = () => {
                           )
                         ) : (
                           <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                            <Link
-                              to={`/evaluations/${r.id_evaluacion}/workflow?respond=1`}
-                              className="btn btn-primary"
-                              style={{ padding: "7px 12px", borderRadius: 8, textDecoration: "none", fontSize: 12 }}
-                              title="Responder o auditar preguntas del formulario"
-                            >
-                              Responder / Auditar
-                            </Link>
+                            {completed ? (
+                              <Link
+                                to={`/evaluations/${r.id_evaluacion}/workflow`}
+                                className="btn btn-secondary"
+                                style={{ padding: "7px 12px", borderRadius: 8, textDecoration: "none", fontSize: 12, fontWeight: 700 }}
+                                title="Ver resumen de solo lectura de la evaluación finalizada"
+                              >
+                                Ver Overview
+                              </Link>
+                            ) : (
+                              <Link
+                                to={`/evaluations/${r.id_evaluacion}/workflow?respond=1`}
+                                className="btn btn-primary"
+                                style={{ padding: "7px 12px", borderRadius: 8, textDecoration: "none", fontSize: 12 }}
+                                title="Responder o auditar preguntas del formulario"
+                              >
+                                Responder / Auditar
+                              </Link>
+                            )}
                             <button
                               type="button"
                               className="btn"

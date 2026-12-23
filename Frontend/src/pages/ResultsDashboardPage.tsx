@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
+import { RayPowerBiReportDocument } from "../components/RayFormalReportDocument";
 import {
   loadPowerBiDataset,
   levelFromScore,
@@ -708,11 +709,50 @@ export const ResultsDashboardPage: React.FC = () => {
     return dataset.organizations.find((o) => String(o.id) === selectedOrgId)?.name ?? `Organización #${selectedOrgId}`;
   }, [dataset, selectedOrgId]);
 
+  const handlePrintDashboard = () => {
+    const prevTitle = document.title;
+    document.title = `RAY_Dashboard_ISO27001_${currentOrgName.replace(/\s+/g, "_")}`;
+    window.print();
+    setTimeout(() => {
+      document.title = prevTitle;
+    }, 500);
+  };
+
+  const printScopeLabel = useMemo(() => {
+    const parts: string[] = [];
+    if (selectedEvalId) {
+      parts.push(`Evaluación Individual #${selectedEvalId}`);
+    } else if (selectedTier) {
+      parts.push(`Nivel: ${selectedTier}`);
+    } else {
+      parts.push(`Consolidado 360° Organizacional (${availableEvaluations.length} evaluaciones)`);
+    }
+    if (selectedAnnex) parts.push(`Anexo: ${selectedAnnex}`);
+    if (selectedNist) parts.push(`NIST: ${selectedNist}`);
+    if (selectedDomain) parts.push(`Dominio: ${selectedDomain}`);
+    if (onlyOsint) parts.push("Solo Vectores OSINT");
+    if (onlyCriticalGaps) parts.push("Solo Brechas Críticas");
+    return parts.join(" · ");
+  }, [selectedEvalId, selectedTier, availableEvaluations.length, selectedAnnex, selectedNist, selectedDomain, onlyOsint, onlyCriticalGaps]);
+
   return (
     <Layout>
-      <div style={{ padding: "20px 24px", maxWidth: 1440, margin: "0 auto" }}>
-        {/* ── Encabezado Ejecutivo ── */}
+      {/* ── Documento Editorial Oficial RAY exclusivo para Exportación / Impresión PDF ── */}
+      {!loading && !error && dataset && (
+        <RayPowerBiReportDocument
+          orgName={currentOrgName}
+          scopeLabel={printScopeLabel}
+          evaluatorName="Equipo Auditor SGSI · RAY"
+          documentCode={`RAY-SGSI-360-${selectedOrgId || "GLOBAL"}-${selectedEvalId || "ALL"}`}
+          metrics={metrics}
+          records={matrixDisplayRecords}
+        />
+      )}
+
+      <div className="screen-only" style={{ padding: "20px 24px", maxWidth: 1440, margin: "0 auto" }}>
+        {/* ── Encabezado Ejecutivo en Pantalla ── */}
         <div
+          className="no-print"
           style={{
             display: "flex",
             justifyContent: "space-between",
@@ -763,8 +803,8 @@ export const ResultsDashboardPage: React.FC = () => {
                 Ver Consolidado 360° de la Organización
               </button>
             )}
-            <button type="button" className="btn" onClick={() => window.print()}>
-              Exportar / Imprimir Informe
+            <button type="button" className="btn btn-primary" onClick={handlePrintDashboard}>
+              Exportar / Imprimir Informe PDF (RAY)
             </button>
             <Link to="/reports" className="btn" style={{ textDecoration: "none" }}>
               Lista de Evaluaciones
@@ -774,7 +814,7 @@ export const ResultsDashboardPage: React.FC = () => {
 
         {/* ── Barra Superior de Segmentadores (Slicers estilo Power BI) ── */}
         <div
-          className="card"
+          className="card no-print"
           style={{
             position: "sticky",
             top: 8,
@@ -1095,7 +1135,7 @@ export const ResultsDashboardPage: React.FC = () => {
             </div>
 
             {/* ── Pestañas de Navegación Analítica (Estilo Hojas de Power BI) ── */}
-            <div style={{ display: "flex", gap: 8, borderBottom: "2px solid var(--border)", paddingBottom: 8, flexWrap: "wrap" }}>
+            <div className="no-print" style={{ display: "flex", gap: 8, borderBottom: "2px solid var(--border)", paddingBottom: 8, flexWrap: "wrap" }}>
               <button
                 type="button"
                 className={activeTab === "executive" ? "btn btn-primary" : "btn"}
@@ -1312,7 +1352,7 @@ export const ResultsDashboardPage: React.FC = () => {
               <>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(440px, 1fr))", gap: 20, alignItems: "start" }}>
                   {/* Mapa de Barras Interactivas de los 18 Dominios Temáticos ISO 27001 (Listado Completo sin scroll interno) */}
-                  <div className="card" style={{ padding: 22 }}>
+                  <div className="card print-allow-break" style={{ padding: 22 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 6 }}>
                       <h3 style={{ margin: 0, fontSize: 16 }}>
                         Ranking Total de los {metrics.byDomain.length} Dominios Temáticos (Anexo A ISO 27001:2022)
@@ -1492,7 +1532,7 @@ export const ResultsDashboardPage: React.FC = () => {
                 </div>
 
                 {/* ── SECCIÓN COMPLETA A ANCHO TOTAL: ESPEJO DE PERCEPCIÓN (LAS 8 PREGUNTAS TEC_EST) ── */}
-                <div className="card" style={{ padding: 24 }}>
+                <div className="card print-allow-break" style={{ padding: 24 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
                     <div>
                       <h3 style={{ margin: 0, fontSize: 17 }}>
@@ -1671,7 +1711,7 @@ export const ResultsDashboardPage: React.FC = () => {
                ════════════════════════════════════════════════════════════════════ */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))", gap: 20 }}>
               {/* Columna Izquierda: LO BUENO (Fortalezas Consolidadas) */}
-              <div className="card" style={{ padding: 22, borderTop: "4px solid #16a34a" }}>
+              <div className="card print-allow-break" style={{ padding: 22, borderTop: "4px solid #16a34a" }}>
                 <h3 style={{ margin: "0 0 6px 0", fontSize: 16, color: "#15803d" }}>
                   Lo Bueno: Fortalezas y Controles Consolidados (Nivel 4–5 · ≥80%)
                 </h3>
@@ -1711,7 +1751,7 @@ export const ResultsDashboardPage: React.FC = () => {
               </div>
 
               {/* Columna Derecha: LO MALO (Brechas Críticas y Plan de Remediación) */}
-              <div className="card" style={{ padding: 22, borderTop: "4px solid #dc2626" }}>
+              <div className="card print-allow-break" style={{ padding: 22, borderTop: "4px solid #dc2626" }}>
                 <h3 style={{ margin: "0 0 6px 0", fontSize: 16, color: "#dc2626" }}>
                   Lo Malo: Brechas Críticas y Plan de Tratamiento Priorizado (ISO 27001 Cl. 6.1.3)
                 </h3>
@@ -1757,17 +1797,17 @@ export const ResultsDashboardPage: React.FC = () => {
             </div>
 
             {/* ── Explorador Dinámico de Preguntas, Evidencias y Trazabilidad ISO ── */}
-            <div className="card" style={{ padding: 22 }}>
+            <div className="card print-allow-break" style={{ padding: 22 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 14 }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: 16 }}>
                     Matriz Detallada de Respuestas, Evidencias y Trazabilidad ISO 27001 ({matrixDisplayRecords.length} de {activeRecords.length} registros)
                   </h3>
-                  <p style={{ margin: "2px 0 0 0", fontSize: 12, color: "var(--muted)" }}>
+                  <p className="no-print" style={{ margin: "2px 0 0 0", fontSize: 12, color: "var(--muted)" }}>
                     Haz clic en el título de cualquier columna para ordenar (Ascendente / Descendente) o utiliza los filtros individuales bajo cada encabezado.
                   </p>
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <div className="no-print" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   {hasMatrixColumnFilters && (
                     <button
                       type="button"
@@ -1845,7 +1885,7 @@ export const ResultsDashboardPage: React.FC = () => {
                     </tr>
 
                     {/* Fila 2: Controles de Filtrado Individual por Columna */}
-                    <tr style={{ background: "var(--bg-page)", borderBottom: "2px solid var(--border)" }}>
+                    <tr className="no-print" style={{ background: "var(--bg-page)", borderBottom: "2px solid var(--border)" }}>
                       {/* Filtro 1: Nivel / Evaluado */}
                       <th style={{ padding: "6px 8px" }}>
                         <select

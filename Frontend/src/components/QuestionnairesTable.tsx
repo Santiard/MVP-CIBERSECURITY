@@ -138,7 +138,7 @@ const QuestionnairesTable: React.FC<Props> = ({ mode = 'admin' }) => {
             padding: '8px 12px',
             borderRadius: 8,
             border: '1px solid var(--border)',
-            background: 'var(--surface-light)',
+            background: 'var(--bg-page)',
             flex: '1 1 150px',
           }}
         >
@@ -205,7 +205,7 @@ const QuestionnairesTable: React.FC<Props> = ({ mode = 'admin' }) => {
                             style={{
                               padding: '2px 6px',
                               fontSize: 11,
-                              background: 'var(--surface-light)',
+                              background: 'var(--bg-page)',
                               border: '1px solid var(--border)',
                               borderRadius: 4,
                             }}
@@ -435,7 +435,7 @@ const QuestionnairesTable: React.FC<Props> = ({ mode = 'admin' }) => {
                     gap: 8,
                     maxHeight: 180,
                     overflowY: 'auto',
-                    background: 'var(--surface-light)',
+                    background: 'var(--bg-page)',
                   }}
                 >
                   {availableDimensions.map((dim) => (
@@ -446,7 +446,8 @@ const QuestionnairesTable: React.FC<Props> = ({ mode = 'admin' }) => {
                         alignItems: 'center',
                         gap: 6,
                         cursor: 'pointer',
-                        background: '#fff',
+                        background: 'var(--surface)',
+                        color: 'var(--text-primary)',
                         border: '1px solid var(--border)',
                         padding: '4px 8px',
                         borderRadius: 6,

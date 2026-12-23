@@ -94,17 +94,17 @@ const OrganizationsTable: React.FC<{ mode?: 'admin' | 'evaluator' }> = ({ mode =
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
         <input placeholder="Buscar por nombre..." value={query} onChange={e => setQuery(e.target.value)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', flex: '1 1 200px' }} />
-        <select value={sectorFilter} onChange={e => setSectorFilter(e.target.value)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-light)', flex: '1 1 150px' }}>
+        <select value={sectorFilter} onChange={e => setSectorFilter(e.target.value)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-page)', flex: '1 1 150px' }}>
           <option value="">Todos los sectores</option>
           {sectors.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
-        <select value={tamanoFilter} onChange={e => setTamanoFilter(e.target.value)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-light)', flex: '1 1 150px' }}>
+        <select value={tamanoFilter} onChange={e => setTamanoFilter(e.target.value)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-page)', flex: '1 1 150px' }}>
           <option value="">Todos los tamaños</option>
           {tamanos.map(t => <option key={t} value={t}>{t}</option>)}
         </select>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginLeft: 'auto' }}>
           <Link to="/asignaciones" className="btn" style={{ textDecoration: 'none' }}>Página de Asignaciones</Link>
-          <a href="/organizations/new" className="btn btn-primary" style={{ textDecoration: 'none' }}>Nueva organización</a>
+          <Link to="/organizations/new" className="btn btn-primary" style={{ textDecoration: 'none' }}>Nueva organización</Link>
         </div>
       </div>
 
@@ -142,7 +142,7 @@ const OrganizationsTable: React.FC<{ mode?: 'admin' | 'evaluator' }> = ({ mode =
                         <button className="btn btn-icon" onClick={() => { setEditing(r); setOpenForm(true); }} title="Editar">
                           <img src={editIcon} alt="Editar" width={18} height={18} />
                         </button>
-                        <button className="btn btn-icon" onClick={() => handleDelete(r.id_empresa)} title="Eliminar">
+                        <button className="btn btn-icon btn-danger" onClick={() => handleDelete(r.id_empresa)} title="Eliminar">
                           <img src={deleteIcon} alt="Eliminar" width={18} height={18} />
                         </button>
                       </>

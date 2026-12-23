@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import Layout from '../components/Layout';
 import { getDimensions, createDimension, updateDimension, deleteDimension, Dimension } from '../services/dataService';
+import editIcon from '../images/edit.svg';
+import deleteIcon from '../images/icons8-basura-llena(1).svg';
 
 export const DimensionsPage: React.FC = () => {
   const [dimensions, setDimensions] = useState<Dimension[]>([]);
@@ -106,20 +108,26 @@ export const DimensionsPage: React.FC = () => {
                       <td>{dim.nombre}</td>
                       <td>{dim.descripcion || '-'}</td>
                       <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
-                        <button
-                          onClick={() => handleOpenModal(dim)}
-                          className="btn"
-                          style={{ marginRight: 8 }}
-                        >
-                          Editar
-                        </button>
-                        <button
-                          onClick={() => handleDelete(dim.id_dimension)}
-                          className="btn"
-                          style={{ color: 'var(--danger)' }}
-                        >
-                          Eliminar
-                        </button>
+                        <div className="table-actions">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenModal(dim)}
+                            className="btn btn-icon"
+                            title="Editar"
+                            aria-label="Editar dimensión"
+                          >
+                            <img src={editIcon} alt="Editar" width={18} height={18} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(dim.id_dimension)}
+                            className="btn btn-icon btn-danger"
+                            title="Eliminar"
+                            aria-label="Eliminar dimensión"
+                          >
+                            <img src={deleteIcon} alt="Eliminar" width={18} height={18} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}

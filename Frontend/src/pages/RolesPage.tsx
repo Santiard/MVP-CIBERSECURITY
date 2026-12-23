@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
 import dataService from '../services/dataService';
 import { useAlert } from '../components/alerts/AlertProvider';
+import deleteIcon from '../images/icons8-basura-llena(1).svg';
 
 const RolesPage: React.FC = () => {
   const [roles, setRoles] = useState<{id_rol: number, nombre: string}[]>([]);
@@ -65,9 +66,9 @@ const RolesPage: React.FC = () => {
         {loading ? (
           <p>Cargando...</p>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff', borderRadius: 8, overflow: 'hidden' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', background: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
             <thead>
-              <tr style={{ background: 'var(--surface-light)', textAlign: 'left' }}>
+              <tr style={{ background: 'var(--surface-muted)', textAlign: 'left', color: 'var(--muted)' }}>
                 <th style={{ padding: 12 }}>ID</th>
                 <th style={{ padding: 12 }}>Nombre</th>
                 <th style={{ padding: 12 }}>Acciones</th>
@@ -79,7 +80,17 @@ const RolesPage: React.FC = () => {
                   <td style={{ padding: 12 }}>{r.id_rol}</td>
                   <td style={{ padding: 12 }}>{r.nombre}</td>
                   <td style={{ padding: 12 }}>
-                    <button className="btn" style={{ color: 'var(--danger)' }} onClick={() => handleDelete(r.id_rol)}>Eliminar</button>
+                    <div className="table-actions">
+                      <button
+                        type="button"
+                        className="btn btn-icon btn-danger"
+                        onClick={() => handleDelete(r.id_rol)}
+                        title="Eliminar"
+                        aria-label="Eliminar rol"
+                      >
+                        <img src={deleteIcon} alt="Eliminar" width={18} height={18} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

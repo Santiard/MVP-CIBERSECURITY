@@ -28,7 +28,7 @@ const ProgressCell: React.FC<{ evaluationId: number }> = ({ evaluationId }) => {
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-      <div style={{ flex: 1, height: 6, background: "rgba(0,0,0,0.08)", borderRadius: 999, overflow: "hidden", minWidth: 50 }}>
+      <div style={{ flex: 1, height: 6, background: "var(--track-bg)", borderRadius: 999, overflow: "hidden", minWidth: 50 }}>
         <div style={{ width: `${percent}%`, height: "100%", background: "var(--blue-500)", transition: "width 400ms ease" }} />
       </div>
       <span style={{ fontSize: 13, fontWeight: 600 }}>{percent}%</span>

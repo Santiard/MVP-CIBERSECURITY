@@ -16,6 +16,7 @@ export type EvaluationApiRow = {
   id_evaluador?: number;
   id?: number;
   created_at?: string | null;
+  formulario_nombre?: string | null;
 };
 
 export type EvaluationDetail = EvaluationApiRow & {
@@ -59,6 +60,10 @@ function normalizeEvaluation(raw: Record<string, unknown>): EvaluationApiRow {
       : raw.creado_en != null
         ? String(raw.creado_en)
         : null;
+  const formulario_nombre =
+    raw.formulario_nombre != null && String(raw.formulario_nombre).trim() !== ""
+      ? String(raw.formulario_nombre)
+      : null;
   return {
     id_evaluacion,
     id_empresa,
@@ -72,6 +77,7 @@ function normalizeEvaluation(raw: Record<string, unknown>): EvaluationApiRow {
     id_evaluador,
     id: id_evaluacion,
     created_at,
+    formulario_nombre,
   };
 }
 

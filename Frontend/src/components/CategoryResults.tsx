@@ -63,7 +63,7 @@ const CategoryResults: React.FC<Props> = ({ rows }) => {
               </div>
 
               {/* Progress bar */}
-              <div style={{ background: 'rgba(0,0,0,0.06)', height: 10, borderRadius: 999, overflow: 'hidden', marginBottom: 8 }}>
+              <div style={{ background: 'var(--track-bg)', height: 10, borderRadius: 999, overflow: 'hidden', marginBottom: 8 }}>
                 <div style={{
                   width: `${r.value}%`,
                   height: '100%',

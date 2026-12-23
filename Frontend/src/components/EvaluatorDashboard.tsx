@@ -21,9 +21,9 @@ type SectionConfig = {
 };
 
 const SECTIONS: SectionConfig[] = [
-  { key: "pendiente",  label: "Evaluaciones Pendientes",   accentColor: "var(--gray-500)", badgeBg: "rgba(107, 114, 128, 0.12)" },
-  { key: "en progreso", label: "Evaluaciones En Proceso", accentColor: "var(--blue-500)",   badgeBg: "rgba(59, 130, 246, 0.12)" },
-  { key: "completada", label: "Evaluaciones Completadas",  accentColor: "var(--blue-800)",  badgeBg: "rgba(30, 64, 175, 0.12)"  },
+  { key: "pendiente",  label: "Evaluaciones Pendientes",   accentColor: "#d97706", badgeBg: "rgba(217, 119, 6, 0.14)" },
+  { key: "en progreso", label: "Evaluaciones En Proceso", accentColor: "var(--blue-500)",   badgeBg: "rgba(59, 130, 246, 0.16)" },
+  { key: "completada", label: "Evaluaciones Completadas",  accentColor: "var(--success)",  badgeBg: "rgba(22, 163, 74, 0.16)"  },
 ];
 
 type EvalTableProps = {
@@ -52,34 +52,55 @@ const EvalTable: React.FC<EvalTableProps> = ({ rows, orgName }) => {
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
-            <tr key={r.id_evaluacion} style={{ borderTop: "1px solid var(--border)" }}>
-              <td style={{ padding: "14px 16px", fontWeight: 500 }}>
-                {orgName.get(r.id_empresa) ?? `Empresa #${r.id_empresa}`}
-              </td>
-              <td style={{ padding: "14px 16px", color: "var(--muted)" }}>#{r.id_evaluacion}</td>
-              <td style={{ padding: "14px 16px" }}>{r.fecha || "—"}</td>
-              <td style={{ padding: "14px 16px" }}>
-                <Badge status={r.estado || "pendiente"} />
-              </td>
-              <td style={{ padding: "14px 16px", whiteSpace: "nowrap", display: "flex", gap: 8 }}>
-                <Link
-                  to={`/evaluations/${r.id_evaluacion}/workflow?respond=1`}
-                  className="btn btn-primary"
-                  style={{ padding: "7px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13 }}
-                >
-                  Evaluar
-                </Link>
-                <Link
-                  to={`/reports/${r.id_evaluacion}`}
-                  className="btn"
-                  style={{ padding: "7px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13 }}
-                >
-                  Informe
-                </Link>
-              </td>
-            </tr>
-          ))}
+          {rows.map((r) => {
+            const isCompleted = normalizeStatus(r.estado) === "completada";
+            return (
+              <tr key={r.id_evaluacion} style={{ borderTop: "1px solid var(--border)" }}>
+                <td style={{ padding: "14px 16px", fontWeight: 500 }}>
+                  {orgName.get(r.id_empresa) ?? `Empresa #${r.id_empresa}`}
+                </td>
+                <td style={{ padding: "14px 16px", color: "var(--muted)" }}>#{r.id_evaluacion}</td>
+                <td style={{ padding: "14px 16px" }}>{r.fecha || "—"}</td>
+                <td style={{ padding: "14px 16px" }}>
+                  <Badge status={r.estado || "pendiente"} />
+                </td>
+                <td style={{ padding: "14px 16px", whiteSpace: "nowrap", display: "flex", gap: 8 }}>
+                  {isCompleted ? (
+                    <Link
+                      to={`/evaluations/${r.id_evaluacion}/workflow`}
+                      className="btn btn-secondary"
+                      style={{ padding: "7px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}
+                      title="Ver resumen en modo solo lectura de la evaluación finalizada"
+                    >
+                      Ver Overview
+                    </Link>
+                  ) : (
+                    <Link
+                      to={`/evaluations/${r.id_evaluacion}/workflow?respond=1`}
+                      className="btn btn-primary"
+                      style={{ padding: "7px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13 }}
+                    >
+                      Evaluar
+                    </Link>
+                  )}
+                  <Link
+                    to={`/reports/${r.id_evaluacion}`}
+                    className="btn"
+                    style={{ padding: "7px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13 }}
+                  >
+                    Informe
+                  </Link>
+                  <Link
+                    to={`/results-dashboard/${r.id_evaluacion}`}
+                    className="btn"
+                    style={{ padding: "7px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13 }}
+                  >
+                    Power BI
+                  </Link>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -101,7 +122,8 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({ config, rows, orgNa
         borderRadius: 12,
         overflow: "hidden",
         border: "1px solid var(--border)",
-        background: "var(--surface-light, #fff)",
+        background: "var(--surface)",
+        color: "var(--text-primary)",
         boxShadow: "0 1px 4px rgba(0,0,0,0.05)",
       }}
     >
@@ -140,7 +162,7 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({ config, rows, orgNa
           >
             {rows.length}
           </span>
-          <span style={{ fontWeight: 700, fontSize: 15, color: "var(--gray-900)" }}>{config.label}</span>
+          <span style={{ fontWeight: 700, fontSize: 15, color: "var(--text-primary)" }}>{config.label}</span>
         </div>
         <span
           style={{

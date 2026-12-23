@@ -78,6 +78,7 @@ class EvaluationRead(BaseModel):
     id_evaluador: Optional[int] = None
     fecha: Optional[date] = None
     estado: Optional[str] = None
+    formulario_nombre: Optional[str] = None
 
 
 class FormularioRead(BaseModel):

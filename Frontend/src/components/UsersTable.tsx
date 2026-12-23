@@ -173,7 +173,7 @@ const UsersTable: React.FC = () => {
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
         <input placeholder="Buscar por nombre o correo" value={query} onChange={e => setQuery(e.target.value)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', flex: '1 1 200px' }} />
-        <select value={roleFilter} onChange={e => setRoleFilter(e.target.value)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-light)', flex: '1 1 150px' }}>
+        <select value={roleFilter} onChange={e => setRoleFilter(e.target.value)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-page)', flex: '1 1 150px' }}>
           <option value="">Todos los roles</option>
           <option value="admin">Administrador</option>
           <option value="evaluator">Evaluador</option>
@@ -181,7 +181,7 @@ const UsersTable: React.FC = () => {
           <option value="user_nivel_medio">Usuario (Nivel Medio)</option>
           <option value="user_nivel_alto">Usuario (Nivel Alto)</option>
         </select>
-        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-light)', flex: '1 1 150px' }}>
+        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-page)', flex: '1 1 150px' }}>
           <option value="">Todos los estados</option>
           <option value="true">Activo</option>
           <option value="false">Inactivo</option>
@@ -306,7 +306,7 @@ const UsersTable: React.FC = () => {
                     </button>
                     <button className="btn" onClick={() => handleResetPassword(r.id)}>Cambiar contraseña</button>
                     <button
-                      className="btn btn-icon"
+                      className="btn btn-icon btn-danger"
                       style={{
                         opacity: currentUserId === Number(r.id) ? 0.5 : 1,
                         cursor: currentUserId === Number(r.id) ? 'not-allowed' : 'pointer'

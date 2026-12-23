@@ -57,6 +57,8 @@ def _seed_roles_and_users(session: Session) -> None:
     
     empresa_acme = session.exec(select(EmpresaORM).where(EmpresaORM.nombre == "ACME Ciberseguridad")).first()
     empresa_id = empresa_acme.id_empresa if empresa_acme else None
+    empresa_orion = session.exec(select(EmpresaORM).where(EmpresaORM.nombre == "Finanzas Orion")).first()
+    orion_id = empresa_orion.id_empresa if empresa_orion else None
 
     users_seed = [
         {
@@ -76,7 +78,7 @@ def _seed_roles_and_users(session: Session) -> None:
             "id_empresa": None,
         },
         {
-            "nombre": "Usuario Nivel Bajo",
+            "nombre": "Usuario Nivel Bajo (ACME)",
             "correo": "usuario1@mvp.local",
             "telefono": "+57 3000000003",
             "password": "OrgUser123!",
@@ -84,7 +86,7 @@ def _seed_roles_and_users(session: Session) -> None:
             "id_empresa": empresa_id,
         },
         {
-            "nombre": "Usuario Nivel Medio",
+            "nombre": "Usuario Nivel Medio (ACME)",
             "correo": "usuario2@mvp.local",
             "telefono": "+57 3000000004",
             "password": "OrgUser123!",
@@ -92,12 +94,36 @@ def _seed_roles_and_users(session: Session) -> None:
             "id_empresa": empresa_id,
         },
         {
-            "nombre": "Usuario Nivel Alto",
+            "nombre": "Usuario Nivel Alto (ACME)",
             "correo": "usuario3@mvp.local",
             "telefono": "+57 3000000005",
             "password": "OrgUser123!",
             "rol": "user_nivel_alto",
             "id_empresa": empresa_id,
+        },
+        {
+            "nombre": "Carlos Operativo (Orion)",
+            "correo": "orion1@mvp.local",
+            "telefono": "+57 3000000006",
+            "password": "OrgUser123!",
+            "rol": "user_nivel_bajo",
+            "id_empresa": orion_id,
+        },
+        {
+            "nombre": "Laura TI (Orion)",
+            "correo": "orion2@mvp.local",
+            "telefono": "+57 3000000007",
+            "password": "OrgUser123!",
+            "rol": "user_nivel_medio",
+            "id_empresa": orion_id,
+        },
+        {
+            "nombre": "Roberto Gerencia (Orion)",
+            "correo": "orion3@mvp.local",
+            "telefono": "+57 3000000008",
+            "password": "OrgUser123!",
+            "rol": "user_nivel_alto",
+            "id_empresa": orion_id,
         },
     ]
 
@@ -487,6 +513,53 @@ def _seed_evaluaciones(session: Session) -> None:
                 datos_respuestas=answers_dict,
             )
             session.add(ev)
+
+    # Semillas adicionales en Finanzas Orion para probar estados "En progreso" y "pendiente"
+    empresa_orion = session.exec(select(EmpresaORM).where(EmpresaORM.nombre == "Finanzas Orion")).first()
+    if empresa_orion and empresa_orion.id_empresa is not None:
+        o_bajo = session.exec(select(UsuarioORM).where(UsuarioORM.correo == "orion1@mvp.local")).first()
+        o_medio = session.exec(select(UsuarioORM).where(UsuarioORM.correo == "orion2@mvp.local")).first()
+
+        # 1. Evaluación En progreso (parcial: primeras 12 preguntas respondidas) para orion1@mvp.local
+        if o_bajo and o_bajo.id_usuario is not None and f_general and f_general.id_formulario is not None:
+            ex_o1 = next(
+                (e for e in all_evals if e.id_usuario == o_bajo.id_usuario and e.id_formulario == f_general.id_formulario),
+                None,
+            )
+            if not ex_o1:
+                full_ans = _build_answers(f_general.id_formulario, "bajo")
+                partial_ans = dict(list(full_ans.items())[:12])
+                session.add(
+                    EvaluacionORM(
+                        fecha=date.today(),
+                        estado="En progreso",
+                        id_usuario=o_bajo.id_usuario,
+                        id_empresa=empresa_orion.id_empresa,
+                        id_evaluador=eval_id,
+                        id_formulario=f_general.id_formulario,
+                        datos_respuestas=partial_ans,
+                    )
+                )
+
+        # 2. Evaluación Pendiente (0% respondida) para orion2@mvp.local
+        if o_medio and o_medio.id_usuario is not None and f_tecnico and f_tecnico.id_formulario is not None:
+            ex_o2 = next(
+                (e for e in all_evals if e.id_usuario == o_medio.id_usuario and e.id_formulario == f_tecnico.id_formulario),
+                None,
+            )
+            if not ex_o2:
+                session.add(
+                    EvaluacionORM(
+                        fecha=date.today(),
+                        estado="pendiente",
+                        id_usuario=o_medio.id_usuario,
+                        id_empresa=empresa_orion.id_empresa,
+                        id_evaluador=eval_id,
+                        id_formulario=f_tecnico.id_formulario,
+                        datos_respuestas={},
+                    )
+                )
+
     session.flush()
 
 

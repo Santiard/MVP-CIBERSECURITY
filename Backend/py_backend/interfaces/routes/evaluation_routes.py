@@ -35,8 +35,13 @@ def _evaluacion_con_acceso(session: Session, evaluation_id: int, current_user: d
     return ev
 
 
-def _eval_to_read(e: EvaluacionORM) -> EvaluationRead:
+def _eval_to_read(e: EvaluacionORM, form_names: dict[int, str] | None = None) -> EvaluationRead:
     eid = e.id_evaluacion or 0
+    form_name = form_names.get(e.id_formulario) if form_names is not None else None
+    if form_name is None:
+        with Session(engine) as session:
+            form = session.get(FormularioORM, e.id_formulario)
+            form_name = form.nombre if form else None
     return EvaluationRead(
         id=eid,
         organization_id=e.id_empresa,
@@ -51,6 +56,7 @@ def _eval_to_read(e: EvaluacionORM) -> EvaluationRead:
         id_evaluador=e.id_evaluador,
         fecha=e.fecha,
         estado=e.estado,
+        formulario_nombre=form_name,
     )
 
 
@@ -152,7 +158,12 @@ def list_evaluations(
             uid = int(current_user["user_id"])
             stmt = stmt.where(EvaluacionORM.id_evaluador == uid)
         rows = session.exec(stmt).all()
-        return [_eval_to_read(e) for e in rows]
+        forms_map = {
+            f.id_formulario: f.nombre
+            for f in session.exec(select(FormularioORM)).all()
+            if f.id_formulario is not None
+        }
+        return [_eval_to_read(e, forms_map) for e in rows]
 
 
 @router.get("/{evaluation_id}", response_model=EvaluationRead)
@@ -173,6 +184,12 @@ def update_evaluation(
         item = session.get(EvaluacionORM, evaluation_id)
         if item is None:
             raise HTTPException(status_code=404, detail="Evaluación no encontrada")
+        current_estado_lc = str(item.estado or "").strip().lower()
+        if "final" in current_estado_lc or "complet" in current_estado_lc:
+            raise HTTPException(
+                status_code=400,
+                detail="Esta evaluación ya fue finalizada en su totalidad y está bloqueada contra modificaciones.",
+            )
         titular_uid = item.id_usuario
         if is_org_user(current_user):
             allowed = set(get_assigned_organization_ids(session, int(current_user["user_id"])))
@@ -218,6 +235,34 @@ def update_evaluation(
     if is_org_user(current_user):
         if patch.get("user_id") is not None and int(patch["user_id"]) != int(current_user["user_id"]):
             raise HTTPException(status_code=403, detail="No puede reasignar la evaluación a otro usuario")
+        requested_estado = str(patch.get("estado") or "").strip().lower()
+        if "final" in requested_estado or "complet" in requested_estado:
+            with Session(engine) as session:
+                ev_curr = session.get(EvaluacionORM, evaluation_id)
+            answers_to_check = patch.get("answers") if "answers" in patch and patch.get("answers") is not None else (ev_curr.datos_respuestas if ev_curr else {}) or {}
+            missing_justifications = []
+            if isinstance(answers_to_check, dict):
+                for q_id, ans in answers_to_check.items():
+                    if not isinstance(ans, dict):
+                        continue
+                    val = ans.get("valor")
+                    if val is None or str(val).strip() == "":
+                        continue
+                    try:
+                        num_val = float(val)
+                    except (TypeError, ValueError):
+                        continue
+                    comment = str(ans.get("comentario") or "").strip()
+                    if 1 <= num_val < 5 and not comment:
+                        missing_justifications.append(str(q_id))
+            if missing_justifications:
+                raise HTTPException(
+                    status_code=400,
+                    detail=(
+                        f"No se puede finalizar la evaluación: hay {len(missing_justifications)} pregunta(s) "
+                        "con calificación diferente a 5 sin justificación escrita obligatoria."
+                    ),
+                )
     repo_patch: dict = {}
     if "organization_id" in patch and patch["organization_id"] is not None:
         repo_patch["organization_id"] = patch["organization_id"]

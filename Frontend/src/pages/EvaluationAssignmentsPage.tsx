@@ -389,6 +389,8 @@ const EvaluationAssignmentsPage: React.FC = () => {
                     const titular = userById.get(r.id_usuario);
                     const evaluatorObj = r.id_evaluador ? userById.get(r.id_evaluador) : undefined;
                     const formObj = formById.get(r.id_formulario);
+                    const estadoLc = (r.estado || "").trim().toLowerCase();
+                    const isCompleted = estadoLc.includes("final") || estadoLc.includes("complet");
 
                     return (
                       <tr key={r.id_evaluacion} style={hi}>
@@ -422,17 +424,29 @@ const EvaluationAssignmentsPage: React.FC = () => {
                         </td>
                         <td style={{ padding: "12px 8px", borderTop: "1px solid var(--border)", whiteSpace: "nowrap" }}>
                           <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                            <Link
-                              to={`/evaluations/${r.id_evaluacion}/workflow?respond=1`}
-                              className="btn btn-primary"
-                              style={{ textDecoration: "none", padding: "6px 10px", fontSize: 12 }}
-                              title="Responder o auditar cuestionario como Evaluador/Admin"
-                            >
-                              Responder / Auditar
-                            </Link>
+                            {isCompleted ? (
+                              <Link
+                                to={`/evaluations/${r.id_evaluacion}/workflow`}
+                                className="btn btn-secondary"
+                                style={{ textDecoration: "none", padding: "6px 10px", fontSize: 12, fontWeight: 700 }}
+                                title="Ver resumen de solo lectura de la evaluación finalizada"
+                              >
+                                Ver Overview
+                              </Link>
+                            ) : (
+                              <Link
+                                to={`/evaluations/${r.id_evaluacion}/workflow?respond=1`}
+                                className="btn btn-primary"
+                                style={{ textDecoration: "none", padding: "6px 10px", fontSize: 12 }}
+                                title="Responder o auditar cuestionario como Evaluador/Admin"
+                              >
+                                Responder / Auditar
+                              </Link>
+                            )}
                             <button
                               type="button"
                               className="btn btn-icon"
+                              disabled={isCompleted}
                               onClick={() => {
                                 setEditEval(r);
                                 setEditOrgId(String(r.id_empresa));
@@ -444,7 +458,8 @@ const EvaluationAssignmentsPage: React.FC = () => {
                                   dialog?.showModal();
                                 }, 10);
                               }}
-                              title="Editar asignación (cambiar usuario, formulario o evaluador)"
+                              title={isCompleted ? "No editable: esta evaluación ya fue finalizada" : "Editar asignación (cambiar usuario, formulario o evaluador)"}
+                              style={isCompleted ? { opacity: 0.45, cursor: "not-allowed" } : undefined}
                             >
                               <img src={editIcon} alt="Editar" width={18} height={18} />
                             </button>
@@ -466,7 +481,7 @@ const EvaluationAssignmentsPage: React.FC = () => {
                             </Link>
                             <button
                               type="button"
-                              className="btn btn-icon"
+                              className="btn btn-icon btn-danger"
                               disabled={busyId === r.id_evaluacion}
                               onClick={() => handleDelete(r)}
                               title="Eliminar evaluación"

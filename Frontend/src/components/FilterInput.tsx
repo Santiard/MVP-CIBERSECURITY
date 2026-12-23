@@ -17,8 +17,9 @@ const FilterInput: React.FC<Props> = ({ value='', onChange, placeholder='Filtrar
       style={{
         padding: '10px 14px',
         borderRadius: 8,
-        border: '1px solid var(--gray-200)',
-        background: 'var(--surface-light)',
+        border: '1px solid var(--border)',
+        background: 'var(--bg-page)',
+        color: 'var(--text-primary)',
         boxShadow: 'var(--shadow-sm)',
         width: 320,
         maxWidth: '100%'

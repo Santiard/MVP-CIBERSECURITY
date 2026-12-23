@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import exitIcon from '../images/exit.svg';
 import '../styles/theme.css';
 import { getCurrentRole } from '../utils/auth';
+import { requestNavigationLeave } from '../utils/navigationGuard';
 import { getNavItemsByRole } from '../utils/roleAccess';
 
 const linkStyle: React.CSSProperties = {
@@ -51,13 +52,16 @@ const Sidebar: React.FC = () => {
   const themeToggleLabel = theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
 
   const handleLogout = () => {
-    try {
-      localStorage.removeItem('authToken');
-      localStorage.removeItem('authUser');
-    } catch {
-      // ignore
-    }
-    navigate('/LoginPage', { replace: true });
+    requestNavigationLeave(() => {
+      try {
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('authUser');
+        sessionStorage.removeItem('ray_nav_trail');
+      } catch {
+        // ignore
+      }
+      navigate('/LoginPage', { replace: true });
+    });
   };
 
   return (
@@ -65,7 +69,7 @@ const Sidebar: React.FC = () => {
       className="app-sidebar"
       style={{
         width: 220,
-        background: 'var(--blue-900)',
+        background: 'var(--sidebar-bg, #031029)',
         color: 'var(--sidebar-text)',
         height: '100vh',
         padding: '24px 12px',
@@ -92,7 +96,7 @@ const Sidebar: React.FC = () => {
             {themeIcon}
           </button>
         </div>
-        <div style={{ fontSize: 12, color: 'var(--muted)' }}>Plataforma de Evaluación</div>
+        <div style={{ fontSize: 12, color: 'var(--sidebar-muted, #94A3B8)' }}>Plataforma de Evaluación</div>
       </div>
 
       <nav style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>

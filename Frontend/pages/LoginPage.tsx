@@ -147,12 +147,12 @@ const LoginPage: React.FC = () => {
       <form
         noValidate
         onSubmit={submit}
-        style={{width:420, maxWidth:'92%', background:'var(--surface-light)', padding:28, borderRadius:12, boxShadow:'var(--shadow-md)', textAlign:'center'}}
+        style={{width:420, maxWidth:'92%', background:'var(--surface)', color:'var(--text-primary)', border:'1px solid var(--border)', padding:28, borderRadius:12, boxShadow:'var(--shadow-md)', textAlign:'center'}}
       >
         <div style={{display:'flex', flexDirection:'column', alignItems:'center', gap:12, marginBottom:6}}>
           <img src={logo} alt="RAY logo" style={{width:64, height:64, borderRadius:10, objectFit:'cover'}} />
-          <div style={{fontWeight:800, color:'var(--gray-900)'}}>RAY: Cyber-Madurez Core</div>
-          <div style={{fontSize:13, color:'var(--gray-600)'}}>Plataforma de Evaluación</div>
+          <div style={{fontWeight:800, color:'var(--text-primary)'}}>RAY: Cyber-Madurez Core</div>
+          <div style={{fontSize:13, color:'var(--muted)'}}>Plataforma de Evaluación</div>
         </div>
 
         <h3 style={{marginTop:8, marginBottom:6}}>Iniciar sesión</h3>
@@ -178,7 +178,7 @@ const LoginPage: React.FC = () => {
           </div>
         ) : null}
 
-        <label style={{display:'block', textAlign:'center', fontSize:13, color:'var(--gray-600)', marginBottom:6}}>Correo Electrónico *</label>
+        <label style={{display:'block', textAlign:'center', fontSize:13, color:'var(--muted)', marginBottom:6}}>Correo Electrónico *</label>
         <input
           type="email"
           autoComplete="email"
@@ -186,10 +186,10 @@ const LoginPage: React.FC = () => {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Ingresa tu correo electrónico"
           required
-          style={{width:'100%', padding:'12px 14px', borderRadius:8, border:'1px solid var(--gray-200)', marginBottom:12, boxSizing:'border-box', textAlign:'center'}}
+          style={{width:'100%', padding:'12px 14px', borderRadius:8, border:'1px solid var(--border)', marginBottom:12, boxSizing:'border-box', textAlign:'center'}}
         />
 
-        <label style={{display:'block', textAlign:'center', fontSize:13, color:'var(--gray-600)', marginBottom:6}}>Contraseña *</label>
+        <label style={{display:'block', textAlign:'center', fontSize:13, color:'var(--muted)', marginBottom:6}}>Contraseña *</label>
         <div style={{position: 'relative', marginBottom: 18}}>
           <input
             type={showPassword ? 'text' : 'password'}
@@ -198,7 +198,7 @@ const LoginPage: React.FC = () => {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Ingresa tu contraseña"
             required
-            style={{width:'100%', padding:'12px 52px 12px 14px', borderRadius:8, border:'1px solid var(--gray-200)', boxSizing:'border-box', textAlign:'center'}}
+            style={{width:'100%', padding:'12px 52px 12px 14px', borderRadius:8, border:'1px solid var(--border)', boxSizing:'border-box', textAlign:'center'}}
           />
           <PasswordToggle visible={showPassword} onToggle={() => setShowPassword((p) => !p)} />
         </div>

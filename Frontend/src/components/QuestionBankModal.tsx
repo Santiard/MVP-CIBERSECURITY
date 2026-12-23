@@ -75,7 +75,7 @@ const QuestionBankModal: React.FC<Props> = ({ open, onClose, onSelect, currentQu
           <select 
             value={dimFilter} 
             onChange={e => setDimFilter(e.target.value)}
-            style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-light)', width: '100%', maxWidth: 300 }}
+            style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg-page)', width: '100%', maxWidth: 300 }}
           >
             <option value="">Todas las dimensiones</option>
             {dimensions.map(d => <option key={d} value={d}>{d}</option>)}

@@ -58,7 +58,7 @@ const EvaluationProgress: React.FC<{ evaluationId: number }> = ({ evaluationId }
             <span style={{ fontSize: 13, fontWeight: 600 }}>Progreso de llenado</span>
             <span style={{ fontSize: 13, color: "var(--muted)" }}>{answered} / {total} preguntas</span>
           </div>
-          <div style={{ background: "rgba(0,0,0,0.08)", height: 10, borderRadius: 999, overflow: "hidden" }}>
+          <div style={{ background: "var(--track-bg)", height: 10, borderRadius: 999, overflow: "hidden" }}>
             <div
               style={{
                 width: `${percent}%`,
@@ -69,7 +69,7 @@ const EvaluationProgress: React.FC<{ evaluationId: number }> = ({ evaluationId }
             />
           </div>
         </div>
-        <div style={{ fontWeight: 700, fontSize: 16, color: "var(--blue-700)" }}>
+        <div style={{ fontWeight: 700, fontSize: 16, color: "var(--heading-accent)" }}>
           {percent}%
         </div>
       </div>
